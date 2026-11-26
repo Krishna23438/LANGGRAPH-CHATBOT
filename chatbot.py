@@ -37,3 +37,20 @@ def calculator(first_num: float, second_num:float, operation:str) -> dict:
     return {"first num":first_num,"second num":second_num, "operation":operation,"result":result}
   except Exception as e:
       return {"error":str(e)}
+
+tools = [calculator]
+
+llm_with_tools = llm.bind_tools(tools)
+
+# state
+class ChatState(TypedDict):
+    messages:Annotated[list[BaseMessage],add_messages]
+
+# nodes
+def chat_nodoe(state:ChatState):
+
+    messages = state["messages"]
+    response = llm_with_tools.invoke(messages)
+    return {'message':[response]}
+
+tool_node = ToolNode(tools)
