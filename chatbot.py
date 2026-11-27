@@ -47,10 +47,19 @@ class ChatState(TypedDict):
     messages:Annotated[list[BaseMessage],add_messages]
 
 # nodes
-def chat_nodoe(state:ChatState):
+def chat_node(state:ChatState):
 
     messages = state["messages"]
     response = llm_with_tools.invoke(messages)
     return {'message':[response]}
 
 tool_node = ToolNode(tools)
+
+
+# defining graph and nodes 
+graph = StateGraph(ChatState)
+
+graph.add_node("chat_node",chat_node)
+graph.add_node("tools",tool_node)
+
+# defining graph connections
