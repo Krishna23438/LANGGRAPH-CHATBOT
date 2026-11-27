@@ -63,3 +63,14 @@ graph.add_node("chat_node",chat_node)
 graph.add_node("tools",tool_node)
 
 # defining graph connections
+graph.add_edge(START,"chat_node")
+graph.add_conditional_edges("chat_node",tools_condition)
+graph.add_edge("tools","chat_node")
+
+chatbot = graph.compile()
+
+# running the graph
+result = chatbot.invoke({"messages":[HumanMessage(content="Find the modulus of 123456 and 23 and give answer like a cricketer commnetator.")]})
+
+
+print(result['messages'][-1].content)
