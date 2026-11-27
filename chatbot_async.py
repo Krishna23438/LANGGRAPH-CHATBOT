@@ -43,3 +43,48 @@ tools = [calculator]
 
 llm_with_tools = llm.bind_tools(tools)
 
+# state
+class ChatState(TypedDict):
+    messages:Annotated[list[BaseMessage],add_messages]
+
+
+def build_graph():
+    # state
+    class ChatState(TypedDict):
+      messages:Annotated[list[BaseMessage],add_messages]
+
+    # nodes
+    def chat_node(state:ChatState):
+    
+        messages = state["messages"]
+        response = llm_with_tools.invoke(messages)
+        return {'message':[response]}
+    
+    tool_node = ToolNode(tools)
+    
+    
+    # defining graph and nodes 
+    graph = StateGraph(ChatState)
+    
+    graph.add_node("chat_node",chat_node)
+    graph.add_node("tools",tool_node)
+    
+    # defining graph connections
+    graph.add_edge(START,"chat_node")
+    graph.add_conditional_edges("chat_node",tools_condition)
+    graph.add_edge("tools","chat_node")
+    
+    chatbot = graph.compile()
+    return chatbot
+
+async def main():
+    chatbot = build_graph()
+
+    # running the graph
+    result = await chatbot.ainvoke({"messages":[HumanMessage(content="Find the modulus of 123456 and 23 and give answer like a cricketer commnetator.")]})
+
+    print(result['messages'][-1].content)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
