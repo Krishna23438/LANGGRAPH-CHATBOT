@@ -49,15 +49,12 @@ class ChatState(TypedDict):
 
 
 def build_graph():
-    # state
-    class ChatState(TypedDict):
-      messages:Annotated[list[BaseMessage],add_messages]
 
     # nodes
-    def chat_node(state:ChatState):
+    async def chat_node(state:ChatState):
     
         messages = state["messages"]
-        response = llm_with_tools.invoke(messages)
+        response = await llm_with_tools.ainvoke(messages)
         return {'message':[response]}
     
     tool_node = ToolNode(tools)
